@@ -25,6 +25,10 @@ window.__ModuleLoader__.load({
       'ChatGLM Web': 'https://chatglm.cn/',
       'Doubao 网页版': 'https://www.doubao.com/chat/',
       'Doubao Web': 'https://www.doubao.com/chat/',
+      'ChatGPT 网页版': 'https://chatgpt.com/',
+      'ChatGPT Web': 'https://chatgpt.com/',
+      'Grok 网页版': 'https://grok.com/',
+      'Grok Web': 'https://grok.com/',
     }
 
     const DICT = {

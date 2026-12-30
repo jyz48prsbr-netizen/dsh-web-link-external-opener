@@ -1,6 +1,6 @@
 {
   "name": "dsh-web-link-external-opener",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "为侧栏中所有同类型 AI 网页版入口自动追加常驻外链图标，点击用本机默认浏览器打开网页版，点入口名称仍打开 DSH 内嵌面板；自动发现新安装的同类插件，无需逐个配置。",
   "license": "MIT",
   "type": "module",

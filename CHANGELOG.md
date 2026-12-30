@@ -2,6 +2,13 @@
 
 本文件记录 `dsh-web-link-external-opener` 的版本变更。
 
+## 1.0.2 (2026-12-31)
+
+**修复**
+
+- 修复 1.0.1 侧栏 ↗ 仍不显示：按钮图标原用 `React.createElement` 生成 React 元素后直接 `appendChild`，真实浏览器抛出 `TypeError` 导致按钮未插入 DOM。
+- 改用 `document.createElementNS` 生成真实 SVG DOM 节点；严格 DOM 桩测试（对非 Node 参数抛错）确认 4 个网页版行均成功注入 ↗ 且点击打开正确 URL。
+
 ## 1.0.1 (2026-12-31)
 
 **修复**

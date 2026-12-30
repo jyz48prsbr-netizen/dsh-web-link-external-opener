@@ -92,15 +92,23 @@ window.__ModuleLoader__.load({
     }
 
     function arrowIcon() {
-      return h('svg', {
-        width: 14, height: 14, viewBox: "0 0 16 16", fill: "none",
-        stroke: "currentColor", "stroke-width": 1.6,
-        "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": true,
-        style: { display: 'block' },
-      },
-        h("path", { d: "M6 3.5h6.5V10" }),
-        h("path", { d: "M12.5 3.5 3.5 12.5" }),
-      )
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+      svg.setAttribute('width', '14')
+      svg.setAttribute('height', '14')
+      svg.setAttribute('viewBox', '0 0 16 16')
+      svg.setAttribute('fill', 'none')
+      svg.setAttribute('stroke', 'currentColor')
+      svg.setAttribute('stroke-width', '1.6')
+      svg.setAttribute('stroke-linecap', 'round')
+      svg.setAttribute('stroke-linejoin', 'round')
+      svg.setAttribute('aria-hidden', 'true')
+      svg.style.display = 'block'
+      for (const d of ['M6 3.5h6.5V10', 'M12.5 3.5 3.5 12.5']) {
+        const p = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+        p.setAttribute('d', d)
+        svg.appendChild(p)
+      }
+      return svg
     }
 
     function SettingsCard({ t }) {

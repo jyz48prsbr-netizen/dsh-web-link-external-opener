@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Web link external opener",
+    "description": "Automatically adds a persistent external-link icon to sidebar AI web-link entries. Click the icon to open the site in your default browser; click the entry name to keep using the embedded panel.",
+    "detail": "docs/DETAIL.md"
+  }
+}

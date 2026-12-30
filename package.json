@@ -1,0 +1,64 @@
+{
+  "name": "dsh-web-link-external-opener",
+  "version": "1.0.0",
+  "description": "为侧栏中所有同类型 AI 网页版入口自动追加常驻外链图标，点击用本机默认浏览器打开网页版，点入口名称仍打开 DSH 内嵌面板；自动发现新安装的同类插件，无需逐个配置。",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "sidebar",
+    "web-link",
+    "chrome"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "README.md",
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "CHANGELOG.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-sidebar-right",
+        "@deepseek-ai/dsh-client-ui-sidebar-browser"
+      ]
+    },
+    "compatibility": {
+      "dsh": ">=0.4.0-rc.1 <0.5.0-0"
+    }
+  },
+  "author": "口口口口亦大",
+  "homepage": "https://github.com/jyz48prsbr-netizen/dsh-web-link-external-opener#readme",
+  "bugs": {
+    "url": "https://github.com/jyz48prsbr-netizen/dsh-web-link-external-opener/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jyz48prsbr-netizen/dsh-web-link-external-opener.git"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/"
+  },
+  "engines": {
+    "dsh": ">=0.4.0-rc.1 <0.5.0-0"
+  }
+}

@@ -24,6 +24,17 @@ const linksSchema = {
   },
 }
 
+function extractLabels(src) {
+  const labels = []
+  const ternary = src.match(/\?\s*['"]([^'"]+)['"]\s*:\s*['"]([^'"]+)['"]/)
+  if (ternary) labels.push(ternary[1], ternary[2])
+  const zh = src.match(/zh:\s*\{[\s\S]{0,400}?panel:\s*['"]([^'"]+)['"]/)
+  if (zh) labels.push(zh[1])
+  const en = src.match(/en:\s*\{[\s\S]{0,400}?panel:\s*['"]([^'"]+)['"]/)
+  if (en) labels.push(en[1])
+  return [...new Set(labels.filter(Boolean))]
+}
+
 const LIST_INVOCATION = {
   id: `${PKG}#${SERVICE}/listWebLinks`,
   service: SERVICE,
@@ -90,7 +101,7 @@ function scanLinks() {
       const idm = clientSrc.match(/const\s+PANEL_ID\s*=\s*['"]([^'"]+)['"]/)
       if (idm) rowId = idm[1]
     }
-    if (rowId) links.push({ rowId, name: pkg.name, url })
+    if (rowId) links.push({ rowId, name: pkg.name, url, labels: extractLabels(clientSrc) })
   }
   links.sort((a, b) => a.rowId.localeCompare(b.rowId))
   return links

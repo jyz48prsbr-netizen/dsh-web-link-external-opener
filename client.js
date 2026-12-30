@@ -16,6 +16,16 @@ window.__ModuleLoader__.load({
       'chatglm-link': 'https://chatglm.cn/',
       'doubao-link': 'https://www.doubao.com/chat/',
     }
+    const FALLBACK_LABELS = {
+      'DeepSeek 网页版': 'https://chat.deepseek.com/',
+      'DeepSeek Web': 'https://chat.deepseek.com/',
+      'MiMo 网页版': 'https://aistudio.xiaomimimo.com/',
+      'MiMo Web': 'https://aistudio.xiaomimimo.com/',
+      'ChatGLM 网页版': 'https://chatglm.cn/',
+      'ChatGLM Web': 'https://chatglm.cn/',
+      'Doubao 网页版': 'https://www.doubao.com/chat/',
+      'Doubao Web': 'https://www.doubao.com/chat/',
+    }
 
     const DICT = {
       zh: { openChrome: '在 Chrome 打开', title: '网页版外链图标', desc: '为侧栏中所有同类型 AI 网页版入口自动追加常驻外链图标。点图标用本机默认浏览器打开；点入口名称仍打开 DSH 内嵌面板。' },
@@ -138,29 +148,35 @@ window.__ModuleLoader__.load({
 
         const getLinks = function () {
           const map = Object.assign({}, FALLBACK)
+          const byLabel = Object.assign({}, FALLBACK_LABELS)
           const svc = ctx.get(SERVICE) || ctx.get("remote." + SERVICE)
           if (svc && typeof svc.listWebLinks === "function") {
             try {
               const res = svc.listWebLinks()
               const list = res && typeof res.then === "function" ? null : res
               if (list && Array.isArray(list.links)) {
-                for (const item of list.links) if (item && item.rowId && item.url) map[item.rowId] = item.url
+                for (const item of list.links) {
+                  if (!item || !item.url) continue
+                  if (item.rowId) map[item.rowId] = item.url
+                  if (Array.isArray(item.labels)) for (const label of item.labels) if (label) byLabel[label] = item.url
+                }
               }
             } catch (_) {}
           }
-          return map
+          return { byId: map, byLabel }
         }
 
         const sync = function () {
           mountRemote()
-          const byId = getLinks()
+          const links = getLinks()
+          const urlByLabel = new Map(Object.entries(links.byLabel))
+          // Optional enhancement when the slot core exposes entries; no longer required.
           let entries = []
           try { entries = ctx.slots.entriesOfSlot('sidebar.panellist') || [] } catch (_) { entries = [] }
-          const urlByLabel = new Map()
           for (const entry of entries) {
             const opts = entry && entry.options ? entry.options : entry
             const id = opts && (opts.id || opts.key)
-            const url = id && byId[String(id)]
+            const url = id && links.byId[String(id)]
             if (!url) continue
             urlByLabel.set(resolveLabel(opts.label, String(id)), url)
           }

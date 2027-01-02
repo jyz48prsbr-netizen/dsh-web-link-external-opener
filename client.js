@@ -32,8 +32,14 @@ window.__ModuleLoader__.load({
     }
 
     const DICT = {
-      zh: { openChrome: '在 Chrome 打开', title: '网页版外链图标', desc: '为侧栏中所有同类型 AI 网页版入口自动追加常驻外链图标。点图标用本机默认浏览器打开；点入口名称仍打开 DSH 内嵌面板。' },
-      en: { openChrome: 'Open in Chrome', title: 'Web link external opener', desc: 'Automatically adds a persistent external-link icon to sidebar AI web-link entries. Click the icon for your default browser; click the name for the embedded panel.' },
+      zh: { openChrome: '在 Chrome 打开', title: '网页版外链图标', desc: '为侧栏中所有同类型 AI 网页版入口自动追加常驻外链图标。点图标用本机默认浏览器打开；点入口名称仍打开 DSH 内嵌面板。',
+        openExternal: '点 ↗ 图标', openExternalDesc: '用本机默认浏览器打开网页版，沿用浏览器已登录的账号。',
+        openEmbedded: '点入口名称', openEmbeddedDesc: '照常打开 DSH 内嵌面板，不切换当前浏览方式。',
+        discovered: '已自动发现入口', empty: '暂未发现同类型 AI 网页入口' },
+      en: { openChrome: 'Open in Chrome', title: 'Web link external opener', desc: 'Automatically adds a persistent external-link icon to sidebar AI web-link entries. Click the icon for your default browser; click the name for the embedded panel.',
+        openExternal: 'Click the ↗ icon', openExternalDesc: 'Open the web app in your default browser and reuse its signed-in session.',
+        openEmbedded: 'Click the entry name', openEmbeddedDesc: 'Open the embedded DSH panel as usual.',
+        discovered: 'Detected entries', empty: 'No matching AI web-link entries yet' },
     }
 
     function strictCodec(typeSymbol, schema) {
@@ -115,25 +121,83 @@ window.__ModuleLoader__.load({
       return svg
     }
 
-    function SettingsCard({ t }) {
+    const UI_BRAND = 'var(--dsw-alias-brand-primary, #3370ff)'
+    const UI_LINE = 'var(--dsw-alias-border-l1, rgba(128,128,128,.18))'
+    const UI_CARD = {
+      borderRadius: 12,
+      border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.28))',
+      background: 'var(--dsw-alias-bg-layer-1, transparent)',
+    }
+
+    function ExternalArrow({ size = 16 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 16 16', fill: 'none',
+        stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round',
+        'stroke-linejoin': 'round', 'aria-hidden': true },
+        h('path', { d: 'M6 3.5h6.5V10' }),
+        h('path', { d: 'M12.5 3.5 3.5 12.5' }))
+    }
+
+    function PanelIcon({ size = 16 }) {
+      return h('svg', { width: size, height: size, viewBox: '0 0 16 16', fill: 'none',
+        stroke: 'currentColor', 'stroke-width': 1.5, 'stroke-linecap': 'round',
+        'stroke-linejoin': 'round', 'aria-hidden': true },
+        h('rect', { x: 2, y: 2.5, width: 12, height: 11, rx: 2 }),
+        h('path', { d: 'M2 5.5h12' }))
+    }
+
+    function SettingsCard({ t, getLinks }) {
       const [, setTick] = useState(0)
       useEffect(function () {
         const id = setInterval(function () { setTick(x => x + 1) }, 3000)
         return function () { clearInterval(id) }
       }, [])
+      const links = []
+      try {
+        const res = getLinks && getLinks()
+        const seen = new Set()
+        for (const [label, url] of Object.entries((res && res.byLabel) || {})) {
+          if (!url || seen.has(url)) continue
+          seen.add(url)
+          let host = url
+          try { host = new URL(url).host.replace(/^www\./, '') } catch (_) {}
+          links.push({ label: String(label), host })
+        }
+      } catch (_) {}
+      const muted = { color: 'var(--dsw-alias-label-secondary, inherit)' }
       return h('div', { style: { padding: '10px 4px', color: 'var(--dsw-alias-label-primary, inherit)' } },
-        h('div', { style: cardStyle({ padding: '12px 14px' }) },
-          h('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 6 } }, t('title')),
-          h('p', { style: { margin: 0, opacity: 0.72, fontSize: 12, lineHeight: 1.55 } }, t('desc')),
+        h('div', { style: Object.assign({}, UI_CARD, { padding: '16px 18px', marginBottom: 14, display: 'flex', gap: 12, alignItems: 'flex-start' }) },
+          h('div', { style: { width: 38, height: 38, borderRadius: 11, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+            background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.08))', border: '1px solid ' + UI_LINE, color: UI_BRAND } },
+            h(ExternalArrow, { size: 18 })),
+          h('div', { style: { flex: 1, minWidth: 0 } },
+            h('div', { style: { fontSize: 14, fontWeight: 600, lineHeight: '20px' } }, t('title')),
+            h('p', { style: Object.assign({}, muted, { margin: '6px 0 0', fontSize: 12, lineHeight: 1.6 }) }, t('desc')))),
+        h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12, marginBottom: 14 } },
+          [
+            ['openExternal', 'openExternalDesc', ExternalArrow],
+            ['openEmbedded', 'openEmbeddedDesc', PanelIcon],
+          ].map(function (row) {
+          const Icon = row[2]
+          return h('div', { key: row[0], style: Object.assign({}, UI_CARD, { padding: '12px 14px', display: 'flex', gap: 10, alignItems: 'flex-start' }) },
+            h('div', { style: { width: 28, height: 28, borderRadius: 8, flexShrink: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+              background: 'var(--dsw-alias-bg-layer-2, rgba(128,128,128,.08))', color: UI_BRAND } }, h(Icon, { size: 15 })),
+            h('div', { style: { flex: 1, minWidth: 0 } },
+              h('div', { style: { fontSize: 13, fontWeight: 600, marginBottom: 4 } }, t(row[0])),
+              h('div', { style: Object.assign({}, muted, { fontSize: 12, lineHeight: 1.55 }) }, t(row[1]))))
+          })
         ),
+        h('div', { style: UI_CARD },
+          h('div', { style: { padding: '12px 16px', borderBottom: '1px solid ' + UI_LINE, fontSize: 13, fontWeight: 600, display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
+            h('span', null, t('discovered')),
+            h('span', { style: Object.assign({}, muted, { fontSize: 12, fontWeight: 500 }) }, String(links.length))),
+          links.length ? links.map(function (item, i) {
+            return h('div', { key: item.host + '-' + i, style: { display: 'flex', alignItems: 'center', gap: 10, padding: '10px 16px',
+              borderTop: i ? '1px solid ' + UI_LINE : 'none', fontSize: 12 } },
+              h('span', { style: { flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, item.label),
+              h('span', { style: Object.assign({}, muted, { flex: 'none', fontVariantNumeric: 'tabular-nums' }) }, item.host),
+              h('span', { style: { flex: 'none', display: 'inline-flex', color: UI_BRAND } }, h(ExternalArrow, { size: 13 })))
+          }) : h('div', { style: Object.assign({}, muted, { padding: '14px 16px', fontSize: 12 }) }, t('empty')))
       )
-    }
-
-    function cardStyle(extra) {
-      return Object.assign({
-        borderRadius: 12, border: '1px solid var(--dsw-alias-border-l2, rgba(128,128,128,.28))',
-        background: 'var(--dsw-alias-bg-l2, rgba(128,128,128,.05))',
-      }, extra || {})
     }
 
     return {
@@ -248,7 +312,7 @@ window.__ModuleLoader__.load({
           order: 95,
           label: function () { return ctx.locale.bind(NS)('title') },
           locale: NS,
-          inject: () => ({ t }),
+          inject: () => ({ t, getLinks }),
         }, SettingsCard))
 
         return function () {
